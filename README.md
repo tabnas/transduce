@@ -1,5 +1,13 @@
 # tabnas-transduce
 
+<!-- tabnas-badges -->
+[![npm](https://tabnas.github.io/status/badges/transduce-npm.svg)](https://www.npmjs.com/package/@tabnas/transduce)
+[![CI](https://github.com/tabnas/transduce/actions/workflows/ci.yml/badge.svg)](https://github.com/tabnas/transduce/actions/workflows/ci.yml)
+[![go](https://tabnas.github.io/status/badges/transduce-go.svg)](https://pkg.go.dev/github.com/tabnas/transduce/go)
+[![crates.io](https://tabnas.github.io/status/badges/transduce-crate.svg)](https://crates.io/crates/tabnas-transduce)
+[![tabnas standard](https://tabnas.github.io/status/badges/transduce-standard.svg)](https://tabnas.github.io/status/)
+<!-- /tabnas-badges -->
+
 Streaming transducers over any [tabnas](https://github.com/tabnas/parser)
 parser: a parse becomes a stream of source events; selectors pick out the
 scopes that matter; the table transducer turns selected metadata and rows
