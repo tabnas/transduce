@@ -32,9 +32,10 @@
 //! `tests/fixtures/` (offered to every grammar, which reads whatever
 //! parses), the generated worked-example documents of each grammar's
 //! family, and every document of the grammar's own corpus: the
-//! `test/spec/*.tsv` rows of the sibling checkout this crate builds it
-//! from, under the options its `make` gives (a row's own options are not
-//! applied: the suite runs one parser). A grammar is listed in
+//! `test/spec/*.tsv` rows of the release this crate builds it from,
+//! vendored in `test/fixtures/` (`tools/vendor-fixtures.sh`), under the
+//! options its `make` gives (a row's own options are not applied: the
+//! suite runs one parser). A grammar is listed in
 //! `capability::PRUNABLE` only when no document differs pruned, and in
 //! `capability::PRUNES_MAPS` only when none differs with its maps emptied
 //! too, and the suite asserts both lists in both directions, so they can
@@ -82,7 +83,7 @@ struct Grammar {
     make: fn() -> Tabnas,
     /// Which generated documents this grammar is offered.
     generated: &'static [&'static str],
-    /// The sibling checkout whose `test/spec` corpus it reads.
+    /// The repository whose `test/spec` corpus it reads, from `test/fixtures/`.
     repo: &'static str,
 }
 
@@ -321,14 +322,13 @@ fn committed_fixtures() -> Vec<(String, String)> {
     out
 }
 
-/// Every document of the `test/spec/*.tsv` rows of the sibling checkout
-/// `repo`, named by file and line.
+/// Every document of the `test/spec/*.tsv` rows of `repo`, vendored at the
+/// release this crate builds against, named by file and line.
 fn own_corpus(repo: &str) -> Vec<(String, String)> {
-    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!("../../{repo}/test/spec"));
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join(format!("../test/fixtures/{repo}/test/spec"));
     let specs = tabnas_support::load_spec_dir(&dir, &tabnas_support::SpecOptions::default())
-        .unwrap_or_else(|e| {
-            panic!("{e}: clone https://github.com/tabnas/{repo} beside this repository")
-        });
+        .unwrap_or_else(|e| panic!("{e}: run tools/vendor-fixtures.sh"));
     specs
         .iter()
         .flat_map(|spec| {

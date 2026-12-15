@@ -61,8 +61,13 @@ later.
 
 ## Build and test
 
-The engine and the grammars are sibling checkouts (`../parser`,
-`../json`, …); `rs/Cargo.toml` names each by path.
+Every dependency comes from its registry, at a published release: the
+Rust crate takes alchemy's shared types, the engine and, for the tests,
+the grammars and the fixture runner from crates.io, at the versions
+`rs/Cargo.lock` records; the TypeScript and Go ports take theirs from npm
+and the Go module proxy. The grammars' own test files, which the prune
+suites read, are vendored in `test/fixtures/` at the same releases. No
+checkout beside this one is needed, and none is committed.
 
 ```bash
 make build

@@ -6,29 +6,29 @@ go 1.24.7
 // line sources parsed with csv and json until step 12 of alchemy's
 // streaming plan retired them).
 require (
-	github.com/tabnas/csv/go v0.6.10
-	github.com/tabnas/json/go v0.5.20
+	github.com/tabnas/csv/go v0.6.11
+	github.com/tabnas/json/go v0.5.21
 	github.com/tabnas/jsonic/go v0.7.12
-	github.com/tabnas/parser/go v0.12.20
+	github.com/tabnas/parser/go v0.12.22
 )
 
 // The protocol types, declared in alchemy's shared package, which alchemy
 // carries from v0.2.0.
-require github.com/tabnas/alchemy/go v0.4.0
+require github.com/tabnas/alchemy/go v0.4.2
 
 // The other grammars the tests run, and the shared fixture runner.
 require (
 	github.com/tabnas/feed/go v0.6.21
-	github.com/tabnas/ini/go v0.5.23
-	github.com/tabnas/json5/go v0.5.19
-	github.com/tabnas/jsonc/go v0.5.17
+	github.com/tabnas/ini/go v0.5.24
+	github.com/tabnas/json5/go v0.5.20
+	github.com/tabnas/jsonc/go v0.5.18
 	github.com/tabnas/jsonl/go v0.1.20
 	github.com/tabnas/markdown/go v0.7.15
 	github.com/tabnas/support/go v0.3.9
-	github.com/tabnas/toml/go v0.5.22
+	github.com/tabnas/toml/go v0.5.23
 	github.com/tabnas/xml/go v0.7.20
-	github.com/tabnas/yaml/go v0.5.32
-	github.com/tabnas/zon/go v0.5.19
+	github.com/tabnas/yaml/go v0.5.34
+	github.com/tabnas/zon/go v0.5.20
 )
 
 // css, the grammar notations abnf, ebnf and gbnf, and chess (the pgn

@@ -27,9 +27,42 @@ dependency change.
 - **Versions track the latest release.** Every dependency is kept at its
   latest published version, and none is held on an older one.
 
-The sibling tabnas crates are taken by path from sibling checkouts
-(`../../parser/rs` and so on), the standard tabnas development model
-(admin ADR-21: committed manifests stay path-only).
+The tabnas crates come from crates.io, at the versions `rs/Cargo.lock`
+records, and the Go modules and npm packages from their registries, as the
+next core principle has it (admin ADR-34, which retired ADR-21's
+path-only manifests).
+
+## Core principle: every port depends on published releases
+
+**Every port depends only on published releases of its dependencies.**
+This is the maintainer's instruction: "for all ports, ts,go,rs, each
+repo MUST use public published versions of deps". It covers TypeScript,
+Go and Rust alike, and every manifest this repository commits:
+
+- **A committed manifest names a published version**: an npm range that
+  the npm registry resolves, a Go module version on the module proxy, a
+  crates.io version. Never a `file:`, `link:` or `portal:` specifier or
+  a bare path, a `replace` that leaves this repository, a committed
+  `go.work`, or a Cargo `path` that leaves this repository.
+- **CI resolves what a consumer resolves.** Every workflow builds and
+  tests this repository against the registries, at the versions its
+  manifests and lockfiles name. None clones, links or builds another
+  repository in place of a dependency.
+- **A change in another repository arrives by its release.** It is
+  published there first, and this repository's manifests then move to
+  that release, its latest, as the first core principle has it. A
+  sibling checkout linked for local work is never committed, and a test
+  passed against one says nothing of what a consumer installs.
+- **The test files read from another repository are vendored.** The
+  prune suites run each grammar's own corpus, its `test/spec/*.tsv`;
+  `tools/vendor-fixtures.sh` copies them into `test/fixtures/`, each at
+  the release `go/go.mod` requires, which `rs/Cargo.toml` requires too,
+  and `go/fixtures_test.go` fails when a manifest and the vendored files
+  disagree. Moving a grammar's requirement means moving it in
+  `go/go.mod` and `rs/Cargo.toml` together, and running the script in
+  the same change. A vendored file is never edited by hand: a fixture
+  that is wrong is fixed in its repository, released, and vendored
+  again.
 
 ## Core principle: transient tasks report progress
 
@@ -231,6 +264,9 @@ whatever the grammar.
 | `rs/benches/` | criterion throughput benches: parse only, walk, router and table, text to table through the parse |
 | `docs/` | `architecture.md` (the design), `reference.md`, `translation.md` (any format to any other: the parts a format ships and the host composes) |
 | `test/spec/*.tsv` | the shared fixtures every runtime runs, row for row: events, routes, tables, scan-emit, limits and the parser's rule passes (`docs/reference.md`, "Shared fixtures", has the columns and encodings) |
+| `test/fixtures/` | each grammar's own corpus, its `test/spec/*.tsv`, vendored at the release `go/go.mod` requires, which the prune suites read; `SOURCES.tsv` records each tag and commit |
+| `tools/vendor-fixtures.sh` | writes `test/fixtures/` |
+| `go/fixtures_test.go` | holds `rs/Cargo.toml` to `go/go.mod`, and the vendored files to the releases `go/go.mod` requires |
 | `DIVERGENCE.md` | what a runtime may do differently, and what the fixtures leave out on purpose |
 | `ci/rust/run.sh` | the gate `.github/workflows/rust.yml` runs |
 
@@ -246,8 +282,13 @@ cargo test --doc
 cargo clippy --all-targets --all-features -- -D warnings
 ```
 
-`ci/rust/run.sh` runs exactly that, with the lock discipline the fleet's
-plugin gates use, and needs the sibling checkouts its header lists.
+`ci/rust/run.sh` runs exactly that, each command that resolves with
+`--locked`, so it tests the resolution the committed `rs/Cargo.lock`
+records, with every crate from crates.io and no checkout beside this one.
+The TypeScript and Go suites run the same way, against the npm registry
+and the Go module proxy: `npm install` and `npm test` in `ts/`, and
+`go test ./...` in `go/` (with `GOWORK=off` when a `go.work` above this
+checkout would take it in).
 
 The shared fixtures in `test/spec/` are the contract the TypeScript and
 Go ports run too. A behaviour a row can express gets a row, and a

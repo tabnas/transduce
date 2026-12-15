@@ -16,58 +16,56 @@ name = "tabnas_transduce"
 path = "src/lib.rs"
 
 [dependencies]
+# Every dependency names a published crates.io version, never a path to a
+# checkout beside this one: the crate is built and tested against what a
+# consumer gets (admin ADR-34).
+#
 # The protocol types (events, sinks, tables, failures, limits, selectors,
 # datums) are alchemy's shared types: its `shared` unit alone, without the
 # language (`default-features = false`), with the conversions from the
-# engine's own error and value (`tabnas`). A sibling checkout, like the
-# engine.
-tabnas-alchemy = { path = "../../alchemy/rs", default-features = false, features = ["tabnas"] }
-# The engine is consumed as a SIBLING CHECKOUT, the standard tabnas
-# development model: clone https://github.com/tabnas/parser next to this
-# repo. It is on crates.io as tabnas-parser, but this committed manifest
-# stays path-only (crates-release.yml rewrites the path into a crates.io
-# requirement when it publishes), so there is no registry version to fall
-# back on.
-tabnas = { package = "tabnas-parser", path = "../../parser/rs" }
+# engine's own error and value (`tabnas`).
+tabnas-alchemy = { version = "0.4.2", default-features = false, features = ["tabnas"] }
+# The engine, published as tabnas-parser.
+tabnas = { package = "tabnas-parser", version = "0.12.22" }
 
 [dev-dependencies]
 # The unit tests in src/matcher.rs and src/table_from_json.rs and the shared
 # fixture harness (tests/common) read JSON with serde_json.
 serde_json = { version = "1.0", features = ["preserve_order"] }
-# The grammars the differential suite runs every fixture through, each a
-# sibling checkout like the engine. tabnas-json and tabnas-csv were the
+# The grammars the differential suite runs every fixture through, each from
+# crates.io like the engine. tabnas-json and tabnas-csv were the
 # library's own dependencies while its line sources parsed with them; they
 # went at steps 12 and 13 of alchemy's streaming plan, and the tests read
 # JSON and CSV with them (on the maintainer's instruction of 2026-10-23).
-tabnas-json = { path = "../../json/rs" }
-tabnas-csv = { path = "../../csv/rs" }
-tabnas-jsonl = { path = "../../jsonl/rs" }
-tabnas-jsonic = { path = "../../jsonic/rs" }
-tabnas-jsonc = { path = "../../jsonc/rs" }
-tabnas-json5 = { path = "../../json5/rs" }
-tabnas-yaml = { path = "../../yaml/rs" }
-tabnas-toml = { path = "../../toml/rs" }
-tabnas-ini = { path = "../../ini/rs" }
-tabnas-xml = { path = "../../xml/rs" }
-tabnas-zon = { path = "../../zon/rs" }
-tabnas-markdown = { path = "../../markdown/rs" }
-tabnas-feed = { path = "../../feed/rs" }
+tabnas-json = "0.5.21"
+tabnas-csv = "0.6.11"
+tabnas-jsonl = "0.1.20"
+tabnas-jsonic = "0.7.12"
+tabnas-jsonc = "0.5.18"
+tabnas-json5 = "0.5.20"
+tabnas-yaml = "0.5.34"
+tabnas-toml = "0.5.23"
+tabnas-ini = "0.5.24"
+tabnas-xml = "0.7.20"
+tabnas-zon = "0.5.20"
+tabnas-markdown = "0.7.15"
+tabnas-feed = "0.6.21"
 # Reads PGN, the `pgn` format: listed as streaming since tabnas/chess built
 # each game on a stack and stored it in the database only once complete.
 # Taken on the maintainer's instruction of 2026-10-14.
-tabnas-chess = { path = "../../chess/rs" }
+tabnas-chess = "0.2.0"
 # Read CSS and the grammar notations ABNF, EBNF and GBNF, each through the
 # parser its `make` builds, whose value is the format's tree, so that the
 # differential suite runs them and the verified lists can name them
 # (tabnas/transduce#82 and #88). abnf, ebnf and gbnf take tabnas-bnf in
 # turn. Taken on the maintainer's instruction of 2026-11-11.
-tabnas-css = { path = "../../css/rs" }
-tabnas-abnf = { path = "../../abnf/rs" }
-tabnas-ebnf = { path = "../../ebnf/rs" }
-tabnas-gbnf = { path = "../../gbnf/rs" }
+tabnas-css = "0.5.20"
+tabnas-abnf = "0.5.1"
+tabnas-ebnf = "0.2.2"
+tabnas-gbnf = "0.2.1"
 # The fleet's TSV fixture loader and runner, for the shared fixtures in
 # ../test/spec that every runtime of this crate runs (rs/tests/spec_*.rs).
-tabnas-support = { path = "../../support/rs", features = ["serde_json"] }
+tabnas-support = { version = "0.3.9", features = ["serde_json"] }
 criterion = { version = "0.7", default-features = false }
 
 [[bench]]
