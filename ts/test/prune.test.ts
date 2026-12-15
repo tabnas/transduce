@@ -18,9 +18,10 @@
 // The documents are the Rust crate's fixtures, offered to every grammar,
 // the generated worked-example documents of each grammar's family, and
 // every document of the grammar's own corpus, the test/spec/*.tsv rows of
-// the sibling checkout. A grammar is listed only when no document differs,
-// and the suite asserts both lists in both directions. The second half
-// measures what pruning is for: ten times the records leave the pruned
+// the release the tests install, vendored in test/fixtures/
+// (tools/vendor-fixtures.sh). A grammar is listed only when no document
+// differs, and the suite asserts both lists in both directions. The second
+// half measures what pruning is for: ten times the records leave the pruned
 // tree as it was, and so do ten times an INI document's sections, a JSON
 // object's members and a toml document's array of tables. A stylesheet's
 // rules and a grammar's are not measured here: their maps are not emptied
@@ -57,8 +58,8 @@ import { recordsCsv, recordsJson, recordsJsonl, recordsPgn, recordsXml, recordsY
 // 2,000 would hold, at a tenth of the parsing.
 const RECORDS = 200
 
-// The grammars, their generated documents and the sibling checkout whose
-// corpus each reads.
+// The grammars, their generated documents and the repository whose corpus
+// each reads, from test/fixtures/.
 const SUITE: { name: string; generated: string[]; repo: string }[] = [
   { name: 'json', generated: ['records.json', 'members.json'], repo: 'json' },
   { name: 'jsonl', generated: ['records.jsonl'], repo: 'jsonl' },
@@ -183,12 +184,12 @@ function documents(grammar: (typeof SUITE)[number]): [string, string][] {
     .sort()
     .map((name) => [name, readFileSync(join(FIXTURES_DIR, name), 'utf8')])
   for (const name of grammar.generated) docs.push([name, generated(name, RECORDS)])
-  const dir = join(__dirname, '..', '..', '..', grammar.repo, 'test', 'spec')
+  const dir = join(__dirname, '..', '..', 'test', 'fixtures', grammar.repo, 'test', 'spec')
   let specs: any[]
   try {
     specs = loadSpecDir(dir)
   } catch (err) {
-    throw new Error(`${err}: clone https://github.com/tabnas/${grammar.repo} beside this repository`)
+    throw new Error(`${err}: run tools/vendor-fixtures.sh`)
   }
   for (const spec of specs) {
     for (const row of spec.rows) docs.push([row.where(), row.unescNamed('input')])

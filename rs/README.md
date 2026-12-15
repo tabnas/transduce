@@ -55,7 +55,7 @@ text, which alchemy's runtime runs over the parser's rule passes
 chain. A format with no part is parsed whole and its value
 walked (`ParserSource`), as above.
 
-alchemy's shared types, the engine and the grammars are sibling
-checkouts named by path in `Cargo.toml`. From this directory:
+alchemy's shared types, the engine and the grammars come from crates.io,
+at the versions `Cargo.lock` records. From this directory:
 `cargo test --all-targets`, `cargo test --doc`,
 `cargo clippy --all-targets --all-features -- -D warnings`.

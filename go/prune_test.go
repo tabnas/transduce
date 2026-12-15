@@ -19,13 +19,14 @@ package tabnastransduce
 // alias, which the lexer resolves to the anchored node). The documents are
 // the Rust crate's fixtures, offered to every grammar, the generated
 // worked-example documents of each grammar's family, and every document of
-// the grammar's own corpus, the test/spec/*.tsv rows of the sibling
-// checkout. A grammar is listed only when no document differs, and the
-// suite asserts both lists in both directions. The second half measures
-// what pruning is for: ten times the records leave the pruned tree as it
-// was, and so do ten times a PGN database's games, an INI document's
-// sections, a JSON object's members, a toml document's array of tables, a
-// stylesheet's rules and a grammar's rules in ABNF, EBNF and GBNF.
+// the grammar's own corpus, the test/spec/*.tsv rows of the release go.mod
+// requires, vendored in ../test/fixtures (tools/vendor-fixtures.sh). A
+// grammar is listed only when no document differs, and the suite asserts
+// both lists in both directions. The second half measures what pruning is
+// for: ten times the records leave the pruned tree as it was, and so do ten
+// times a PGN database's games, an INI document's sections, a JSON object's
+// members, a toml document's array of tables, a stylesheet's rules and a
+// grammar's rules in ABNF, EBNF and GBNF.
 
 import (
 	"fmt"
@@ -213,9 +214,9 @@ func pruneDocuments(t *testing.T, g pruneGrammar) []prunedDoc {
 	for _, name := range g.generated {
 		docs = append(docs, prunedDoc{name, pruneGenerated(name, pruneRecords)})
 	}
-	specs, err := support.LoadSpecDir(filepath.Join("..", "..", g.repo, "test", "spec"), nil)
+	specs, err := support.LoadSpecDir(filepath.Join("..", "test", "fixtures", g.repo, "test", "spec"), nil)
 	if err != nil {
-		t.Fatalf("%v: clone https://github.com/tabnas/%s beside this repository", err, g.repo)
+		t.Fatalf("%v: run tools/vendor-fixtures.sh", err)
 	}
 	for _, spec := range specs {
 		for _, row := range spec.Rows {
